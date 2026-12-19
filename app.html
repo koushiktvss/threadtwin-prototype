@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThreadTwin — Interactive Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        input[type="range"] { accent-color: #e35d25; }
+        body.dark { background-color: #0f172a; color: #f1f5f9; }
+        body.dark header, body.dark footer, body.dark .bg-white {
+            background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important;
+        }
+        body.dark .bg-slate-50, body.dark .bg-slate-100 {
+            background-color: #0b1220 !important; border-color: #334155 !important;
+        }
+        body.dark .text-slate-900, body.dark .text-slate-800 { color: #f8fafc !important; }
+        body.dark .text-slate-700, body.dark .text-slate-600 { color: #cbd5e1 !important; }
+        body.dark .text-slate-500 { color: #94a3b8 !important; }
+        body.dark .border-slate-200, body.dark .border-slate-100, body.dark .border-slate-300 { border-color: #334155 !important; }
+        body.dark input[type="text"], body.dark input[type="number"], body.dark textarea, body.dark select {
+            background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Multi-Page Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Exact ThreadTwin Brand Logo (Links back to Welcome index.html) -->
+            <a href="index.html" class="flex items-center gap-2.5 text-left cursor-pointer">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="20" r="14" stroke="#0e4d59" stroke-width="5"/>
+                    <circle cx="40" cy="20" r="14" stroke="#e35d25" stroke-width="5"/>
+                    <path d="M29 10.5C33.5 14.5 33.5 25.5 29 29.5C34.5 25.5 34.5 14.5 29 10.5Z" fill="#d99b26"/>
+                    <path d="M12 24C22 24 27 16 32 16C37 16 42 24 52 24" stroke="#0e4d59" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <span class="text-base font-bold text-[#0e4d59] block leading-none">Thread<span class="text-[#e35d25]">Twin</span></span>
+                    <span class="text-[11px] text-slate-500">Shop like you've tried it on.</span>
+                </div>
+            </a>
+
+            <!-- Page Links -->
+            <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-medium overflow-x-auto max-w-full">
+                <button onclick="navigateTo('home')" id="nav-home" class="page-nav px-3 py-1.5 rounded-lg bg-white text-[#0e4d59] font-semibold shadow-xs cursor-pointer transition whitespace-nowrap">Home</button>
+                <button onclick="navigateTo('profile')" id="nav-profile" class="page-nav px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition whitespace-nowrap">Fit Profile</button>
+                <button onclick="navigateTo('feed')" id="nav-feed" class="page-nav px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition whitespace-nowrap">Feed</button>
+                <button onclick="navigateTo('product')" id="nav-product" class="page-nav px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition whitespace-nowrap">Product</button>
+                <button onclick="navigateTo('closet')" id="nav-closet" class="page-nav px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition whitespace-nowrap">Closet</button>
+                <button onclick="navigateTo('bag')" id="nav-bag" class="page-nav px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition whitespace-nowrap">Bag (<span id="nav-bag-count">0</span>)</button>
+                <button onclick="navigateTo('seller')" id="nav-seller" class="page-nav px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition whitespace-nowrap">Seller View</button>
+            </nav>
+
+            <!-- Right Utilities -->
+            <div class="flex items-center gap-2">
+                <a href="feedback.html" class="hidden sm:inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">Feedback</a>
+                <button onclick="navigateTo('profile')" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0e4d59] text-xs font-medium cursor-pointer hover:bg-teal-100 transition">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    <span id="header-profile-summary">168 cm · 58 kg · Regular</span>
+                </button>
+                <button onclick="toggleTheme()" id="theme-btn" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer hover:bg-slate-50 transition">Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Page Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
+
+        <!-- PAGE 1: HOME -->
+        <section id="page-home" class="page-section space-y-8">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-7 space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full bg-teal-50 text-[#0e4d59] text-xs font-semibold">Peer-Powered Fit &amp; Fabric Confidence</span>
+                    <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                        Shop online like you've <span class="text-[#e35d25]">already tried it on.</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Stop ordering multiple sizes and guessing fabric quality. ThreadTwin connects you with shoppers who share your exact body measurements, breaks down fabric feel, and compares garments directly against clothes you already own.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="navigateTo('profile')" class="px-5 py-3 rounded-full bg-[#e35d25] hover:bg-[#cc4e19] text-white text-sm font-semibold shadow-sm cursor-pointer transition flex items-center gap-2">
+                            Create 30-Sec Fit Profile <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="navigateTo('feed')" class="px-5 py-3 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer transition">
+                            Browse "For My Fit" Feed
+                        </button>
+                    </div>
+                </div>
+                <div class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Your Live Fit Profile</span>
+                        <span id="home-rec-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Size M</span>
+                    </div>
+                    <div class="space-y-2.5 text-xs text-slate-700">
+                        <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-100">
+                            <i data-lucide="users" class="w-4 h-4 text-[#0e4d59] shrink-0"></i>
+                            <span id="home-twin-summary"><strong>Fit Twins DB:</strong> Matched on height &amp; shape</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-100">
+                            <i data-lucide="ruler" class="w-4 h-4 text-[#0e4d59] shrink-0"></i>
+                            <span id="home-anchor-summary"><strong>Anchor:</strong> Navy Cotton Tee (98/68/20 cm)</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-100">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-[#2a9d68] shrink-0"></i>
+                            <span><strong>Free Size-Swap</strong> &amp; bracketing guard active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div onclick="navigateTo('profile')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0e4d59] cursor-pointer transition space-y-2">
+                    <div class="w-8 h-8 rounded-lg bg-teal-50 text-[#0e4d59] font-bold text-sm flex items-center justify-center">1</div>
+                    <h3 class="font-bold text-slate-900 text-sm">30-Second Fit Profile</h3>
+                    <p class="text-xs text-slate-600">Enter height, optional weight, body shape, and customize your favourite closet garment.</p>
+                </div>
+                <div onclick="navigateTo('feed')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0e4d59] cursor-pointer transition space-y-2">
+                    <div class="w-8 h-8 rounded-lg bg-orange-50 text-[#e35d25] font-bold text-sm flex items-center justify-center">2</div>
+                    <h3 class="font-bold text-slate-900 text-sm">Personalized Fit Feed</h3>
+                    <p class="text-xs text-slate-600">Search and filter garments ranked by live nearest-neighbor fit-match percentage.</p>
+                </div>
+                <div onclick="navigateTo('closet')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0e4d59] cursor-pointer transition space-y-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#2a9d68] font-bold text-sm flex items-center justify-center">3</div>
+                    <h3 class="font-bold text-slate-900 text-sm">Dynamic Closet Overlay</h3>
+                    <p class="text-xs text-slate-600">Switch between S, M, L, XL and watch the garment blueprint resize against your tee.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: FIT PROFILE -->
+        <section id="page-profile" class="page-section hidden max-w-xl mx-auto">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+                <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Your Fit Profile</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Auto-saved locally on your device via localStorage.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Local Only
+                    </span>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-slate-700">Height</span>
+                            <span id="profile-height-val" class="font-bold text-[#0e4d59]">168 cm</span>
+                        </div>
+                        <input type="range" min="150" max="195" value="168" oninput="syncBiometrics(this.value, null)" id="profile-height" class="w-full cursor-pointer">
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-slate-700">Weight (Optional)</span>
+                            <span id="profile-weight-val" class="font-bold text-[#0e4d59]">58 kg</span>
+                        </div>
+                        <input type="range" min="42" max="110" value="58" oninput="syncBiometrics(null, this.value)" id="profile-weight" class="w-full cursor-pointer">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-700 block mb-2">Body Shape</label>
+                    <div class="grid grid-cols-4 gap-2 text-xs">
+                        <button onclick="setBodyShape('Slim')" class="shape-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer" data-shape="Slim">Slim</button>
+                        <button onclick="setBodyShape('Regular')" class="shape-btn py-2.5 rounded-xl bg-[#e35d25] text-white font-semibold cursor-pointer" data-shape="Regular">Regular</button>
+                        <button onclick="setBodyShape('Broad')" class="shape-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer" data-shape="Broad">Broad</button>
+                        <button onclick="setBodyShape('Curvy')" class="shape-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer" data-shape="Curvy">Curvy</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-700 block mb-2">Preferred Fit</label>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <button onclick="setFitPref('Snug')" class="fit-pref-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer" data-pref="Snug">Snug</button>
+                        <button onclick="setFitPref('Regular')" class="fit-pref-btn py-2.5 rounded-xl bg-[#0e4d59] text-white font-semibold cursor-pointer" data-pref="Regular">Regular</button>
+                        <button onclick="setFitPref('Loose')" class="fit-pref-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer" data-pref="Loose">Loose</button>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl border border-teal-200 bg-teal-50/50 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#0e4d59]">Favourite Garment (Closet Reference)</span>
+                        <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">Anchored</span>
+                    </div>
+                    <input type="text" id="anchor-name" value="Navy Cotton Tee" oninput="updateAnchor()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800" placeholder="Garment name">
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                            <label class="text-[11px] text-slate-600 block mb-1">Chest (cm)</label>
+                            <input type="number" id="anchor-chest" value="98" min="75" max="135" oninput="updateAnchor()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-slate-600 block mb-1">Length (cm)</label>
+                            <input type="number" id="anchor-length" value="68" min="50" max="90" oninput="updateAnchor()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-slate-600 block mb-1">Sleeve (cm)</label>
+                            <input type="number" id="anchor-sleeve" value="20" min="14" max="75" oninput="updateAnchor()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="navigateTo('feed')" class="flex-1 py-3.5 rounded-full bg-[#e35d25] hover:bg-[#cc4e19] text-white font-semibold text-sm shadow-sm cursor-pointer transition">Save &amp; View "For My Fit" Feed</button>
+                    <button onclick="resetDatabase()" class="px-4 py-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer transition">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: FEED -->
+        <section id="page-feed" class="page-section hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Picked for your Fit Profile</h2>
+                    <p class="text-xs text-slate-500">Ranked by real Fit Twin keep-rates for <span id="feed-bio-label" class="font-semibold text-slate-700">168 cm · 58 kg · Regular</span></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <input type="text" id="feed-search" oninput="renderFeed()" placeholder="Search garments..." class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs outline-none focus:border-[#0e4d59]">
+                    <button onclick="filterFeed('all')" class="feed-filter-btn px-3.5 py-1.5 rounded-full bg-[#0e4d59] text-white font-semibold cursor-pointer" data-cat="all">For My Fit</button>
+                    <button onclick="filterFeed('shirts')" class="feed-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 cursor-pointer" data-cat="shirts">Shirts</button>
+                    <button onclick="filterFeed('tees')" class="feed-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 cursor-pointer" data-cat="tees">Tees &amp; Kurtas</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="catalog-grid"></div>
+        </section>
+
+        <!-- PAGE 4: PRODUCT -->
+        <section id="page-product" class="page-section hidden space-y-6">
+            <button onclick="navigateTo('feed')" class="text-xs font-semibold text-slate-600 hover:text-[#0e4d59] flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Feed
+            </button>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 space-y-5 shadow-xs">
+                    <div class="h-52 rounded-2xl bg-slate-100 flex flex-col items-center justify-center relative">
+                        <i data-lucide="shirt" class="w-20 h-20 text-[#0e4d59]"></i>
+                        <span id="prod-color-badge" class="mt-2 text-xs font-medium text-slate-600 bg-white px-3 py-1 rounded-full border border-slate-200">Colour: Sky Blue</span>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h2 id="prod-title" class="text-xl font-bold text-slate-900">Linen-blend Shirt</h2>
+                            <p id="prod-material" class="text-xs text-slate-500">55% linen, 45% cotton</p>
+                        </div>
+                        <span id="prod-price" class="text-lg font-bold text-slate-900">Rs. 1,499</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-full bg-white border-4 border-[#2a9d68] flex flex-col items-center justify-center shrink-0">
+                                <span id="sim-confidence-score" class="text-base font-bold text-slate-900">86%</span>
+                            </div>
+                            <div class="text-xs space-y-1 flex-1">
+                                <div id="sim-size-verdict" class="font-bold text-slate-900 text-sm">Confident in size M</div>
+                                <div id="sim-twin-count" class="text-slate-700">• 42 Fit Twins kept size M</div>
+                                <div id="prod-note" class="text-amber-700 font-medium">• Sleeves run 1 cm long</div>
+                                <button onclick="toggleScoreDrawer()" class="text-[11px] font-semibold text-[#0e4d59] underline pt-0.5 cursor-pointer">Why this score?</button>
+                            </div>
+                        </div>
+                        <div id="score-drawer" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                            <div class="font-bold text-slate-800">Weighted Score Breakdown</div>
+                            <div id="score-breakdown-bars" class="space-y-2"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="text-xs font-semibold text-slate-700 block">Select Size (updates Closet SVG live)</span>
+                        <div class="grid grid-cols-4 gap-2 text-xs">
+                            <button onclick="selectManualSize('S')" class="size-pill py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer" data-size="S">S</button>
+                            <button onclick="selectManualSize('M')" class="size-pill py-2.5 rounded-xl bg-[#e35d25] text-white font-bold cursor-pointer" data-size="M">M</button>
+                            <button onclick="selectManualSize('L')" class="size-pill py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer" data-size="L">L</button>
+                            <button onclick="selectManualSize('XL')" class="size-pill py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer" data-size="XL">XL</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <div class="flex gap-3">
+                            <button onclick="addToBag()" class="flex-1 py-3 rounded-full bg-[#e35d25] hover:bg-[#cc4e19] text-white font-semibold text-sm shadow-sm cursor-pointer transition">
+                                Add to bag (Size <span id="sim-btn-size">M</span>)
+                            </button>
+                            <button onclick="navigateTo('closet')" class="px-4 py-3 rounded-full border border-[#0e4d59] text-[#0e4d59] font-semibold text-xs hover:bg-teal-50 cursor-pointer transition">Compare Closet</button>
+                        </div>
+                        <p class="text-center text-xs font-medium text-[#2a9d68]">✓ Free size-swap included if fit differs from preview</p>
+                        <div id="sim-checkout-msg" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium text-center">
+                            Added to bag with free size-swap protection!
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-6 space-y-5">
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-3 shadow-xs">
+                        <h3 class="text-sm font-bold text-slate-900">Fabric Feel Guide</h3>
+                        <p class="text-xs text-slate-500">Rated by verified buyers and tailors on 5-point scales</p>
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between"><span class="text-slate-500">Stretch</span><span id="fab-stretch" class="font-semibold text-slate-900">Low (1/5)</span></div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between"><span class="text-slate-500">Thickness</span><span id="fab-thick" class="font-semibold text-slate-900">Light (2/5)</span></div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between"><span class="text-slate-500">Softness</span><span id="fab-soft" class="font-semibold text-slate-900">Soft (4/5)</span></div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between"><span class="text-slate-500">Sheerness</span><span id="fab-sheer" class="font-semibold text-slate-900">Slight (3/5)</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-xs">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-sm font-bold text-slate-900">Fit Twin Reviews (<span id="review-count">0</span>)</h3>
+                            <div class="flex gap-1 text-[11px]" id="review-filter-bar">
+                                <button onclick="setReviewFilter('all')" class="rev-filter px-2.5 py-1 rounded-full bg-[#0e4d59] text-white font-semibold cursor-pointer" data-rf="all">All</button>
+                                <button onclick="setReviewFilter('height')" class="rev-filter px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 cursor-pointer" data-rf="height">Height ±4cm</button>
+                                <button onclick="setReviewFilter('size')" class="rev-filter px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 cursor-pointer" data-rf="size">Same Size</button>
+                                <button onclick="setReviewFilter('kept')" class="rev-filter px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 cursor-pointer" data-rf="kept">Kept It</button>
+                            </div>
+                        </div>
+                        <div id="reviews-list" class="space-y-2.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
+                        <div class="pt-3 border-t border-slate-100 space-y-2">
+                            <span class="text-xs font-semibold text-slate-700 block">Post a Fit Note (saves to local DB)</span>
+                            <textarea id="new-review-text" rows="2" placeholder="How did this size fit your height and build?" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs outline-none focus:border-[#0e4d59]"></textarea>
+                            <div class="flex items-center justify-between gap-2">
+                                <select id="new-review-kept" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium">
+                                    <option value="true">Kept this size</option>
+                                    <option value="false">Exchanged size</option>
+                                </select>
+                                <button onclick="postReview()" class="px-4 py-1.5 rounded-full bg-[#0e4d59] hover:bg-[#093841] text-white text-xs font-semibold cursor-pointer transition">Submit Note</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: CLOSET -->
+        <section id="page-closet" class="page-section hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Compare with my closet</h2>
+                        <p class="text-xs text-slate-500">Overlaying <span id="closet-item-name" class="font-semibold text-slate-800">Linen-blend Shirt</span> on your <span id="closet-anchor-name" class="font-semibold text-slate-800">Navy Cotton Tee</span></p>
+                    </div>
+                    <button onclick="navigateTo('product')" class="text-xs font-semibold text-[#0e4d59] hover:underline cursor-pointer">Back to Product</button>
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-xs">
+                    <button onclick="selectManualSize('S')" class="size-pill py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer" data-size="S">Size S</button>
+                    <button onclick="selectManualSize('M')" class="size-pill py-2 rounded-xl bg-[#e35d25] text-white font-bold cursor-pointer" data-size="M">Size M</button>
+                    <button onclick="selectManualSize('L')" class="size-pill py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer" data-size="L">Size L</button>
+                    <button onclick="selectManualSize('XL')" class="size-pill py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer" data-size="XL">Size XL</button>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+                    <svg class="w-60 h-52" viewBox="0 0 200 180">
+                        <g id="svg-new-garment" transform="translate(100, 90) scale(1) translate(-100, -90)">
+                            <path d="M52,24 L80,14 Q100,24 120,14 L148,24 L184,56 L165,80 L144,63 L144,162 L56,162 L56,63 L35,80 L16,56 Z" fill="rgba(227, 93, 37, 0.14)" stroke="#e35d25" stroke-width="2.5"/>
+                        </g>
+                        <path d="M62,32 L82,23 Q100,32 118,23 L138,32 L168,58 L153,75 L136,62 L136,150 L64,150 L64,62 L47,75 L32,58 Z" fill="none" stroke="#0e4d59" stroke-width="2.5" stroke-dasharray="5 3"/>
+                        <text id="svg-chest-diff" x="100" y="98" fill="#0e4d59" font-size="11" font-weight="bold" text-anchor="middle">Chest +2 cm</text>
+                    </svg>
+                    <div class="flex gap-6 text-xs mt-2">
+                        <span class="text-[#0e4d59] font-semibold">--- Your Anchor Tee</span>
+                        <span class="text-[#e35d25] font-semibold">― New Garment (Size <span id="closet-svg-size">M</span>)</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-xs text-slate-500 block">Chest</span><span id="delta-chest" class="text-base font-bold text-slate-900">+2 cm</span></div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-xs text-slate-500 block">Length</span><span id="delta-length" class="text-base font-bold text-slate-900">+2 cm</span></div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-xs text-slate-500 block">Sleeve</span><span id="delta-sleeve" class="text-base font-bold text-slate-900">+1 cm</span></div>
+                </div>
+                <div id="closet-verdict" class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-xs text-[#0e4d59] font-medium text-center"></div>
+                <button onclick="navigateTo('product')" class="w-full py-3.5 rounded-full bg-[#0e4d59] hover:bg-[#093841] text-white font-semibold text-sm cursor-pointer transition">Confirm &amp; Return to Product</button>
+            </div>
+        </section>
+
+        <!-- PAGE 6: BAG -->
+        <section id="page-bag" class="page-section hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-900">Your Shopping Bag</h2>
+                    <p class="text-xs text-slate-500">Free Size-Swap included on every order. Smart bracketing detection active.</p>
+                </div>
+                <div id="bracketing-alert"></div>
+                <div id="bag-items" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: SELLER VIEW -->
+        <section id="page-seller" class="page-section hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-900">Seller Intelligence Dashboard</h2>
+                    <p class="text-xs text-slate-500">Live metrics from ThreadTwin profiles, Fit Twin notes, and bracketing prevention events.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-xs text-slate-500 block">Estimated Return Reduction</span><span class="text-2xl font-bold text-[#2a9d68] mt-1 block">-28%</span></div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-xs text-slate-500 block">Total Verified Fit Notes</span><span id="seller-review-count" class="text-2xl font-bold text-[#0e4d59] mt-1 block">0</span></div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-xs text-slate-500 block">Bracketing Orders Prevented</span><span id="seller-bracketing-count" class="text-2xl font-bold text-[#e35d25] mt-1 block">0</span></div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-[#0e4d59] border-b border-slate-200">
+                                <th class="p-3 font-semibold">Product</th>
+                                <th class="p-3 font-semibold">Fit Match</th>
+                                <th class="p-3 font-semibold">Fabric Signal</th>
+                                <th class="p-3 font-semibold">Recommended Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="seller-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+        ThreadTwin Interactive Prototype · VVITU Department of Computer Science &amp; Engineering - Artificial Intelligence (CSM)
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        const DB_KEY = 'threadtwin_tailwind_db';
+        const SIZE_OFFSETS = {
+            S:  { chest: -4, length: -2, sleeve: -1, scale: 0.90 },
+            M:  { chest:  0, length:  0, sleeve:  0, scale: 1.00 },
+            L:  { chest:  6, length:  3, sleeve:  2, scale: 1.08 },
+            XL: { chest: 12, length:  5, sleeve:  3, scale: 1.15 }
+        };
+        const catalogItems = [
+            { id: 0, category: 'shirts', title: "Linen-blend Shirt", material: "55% linen, 45% cotton", color: "Colour: Sky Blue", priceNum: 1499, price: "Rs. 1,499", baseConf: 86, note: "• Sleeves run 1 cm long", stretchLevel: 1, stretch: "Low (1/5)", thick: "Light (2/5)", soft: "Soft (4/5)", sheer: "Slight (3/5)", baseDims: { chest: 100, length: 70, sleeve: 21 }, tip: "Suggest light inner layer on listing" },
+            { id: 1, category: 'shirts', title: "Oxford Overshirt", material: "100% organic cotton", color: "Colour: Warm Sand", priceNum: 1899, price: "Rs. 1,899", baseConf: 92, note: "• True to shoulder width", stretchLevel: 2, stretch: "Low (2/5)", thick: "Heavy (4/5)", soft: "Soft (4/5)", sheer: "Opaque (1/5)", baseDims: { chest: 102, length: 71, sleeve: 22 }, tip: "Low return rate — highlight Fit Twins" },
+            { id: 2, category: 'tees', title: "Supima Cotton Tee", material: "100% combed cotton", color: "Colour: Deep Navy", priceNum: 599, price: "Rs. 599", baseConf: 95, note: "• Matches your Navy Tee closely", stretchLevel: 4, stretch: "High (4/5)", thick: "Medium (3/5)", soft: "Ultra (5/5)", sheer: "Opaque (1/5)", baseDims: { chest: 98, length: 68, sleeve: 20 }, tip: "Best keeper rate in catalog" },
+            { id: 3, category: 'tees', title: "Handloom Kurta Top", material: "100% handloom cotton", color: "Colour: Indigo", priceNum: 1299, price: "Rs. 1,299", baseConf: 81, note: "• Slightly tailored waist", stretchLevel: 1, stretch: "None (1/5)", thick: "Light (2/5)", soft: "Crisp (3/5)", sheer: "Minimal (2/5)", baseDims: { chest: 99, length: 74, sleeve: 21 }, tip: "Add size-up tip for Broad builds" },
+            { id: 4, category: 'shirts', title: "Block-Print Summer Shirt", material: "100% cambric cotton", color: "Colour: Sea Green", priceNum: 1149, price: "Rs. 1,149", baseConf: 88, note: "• Relaxed straight cut", stretchLevel: 2, stretch: "Slight (2/5)", thick: "Light (2/5)", soft: "Soft (4/5)", sheer: "Minimal (2/5)", baseDims: { chest: 101, length: 69, sleeve: 21 }, tip: "Feature breathability rating" },
+            { id: 5, category: 'tees', title: "Heavyweight Crew Tee", material: "100% ring-spun cotton", color: "Colour: Charcoal", priceNum: 799, price: "Rs. 799", baseConf: 90, note: "• Slightly boxy drop-shoulder", stretchLevel: 3, stretch: "Medium (3/5)", thick: "Heavy (5/5)", soft: "Soft (4/5)", sheer: "Opaque (1/5)", baseDims: { chest: 103, length: 69, sleeve: 21 }, tip: "Zero transparency complaints" }
+        ];
+        const SEED_REVIEWS = [
+            { prodId: 0, height: 165, weight: 56, size: "M", kept: true, rating: 5, text: "True to size on the shoulders. Sleeves are a bit long, light breathable fabric." },
+            { prodId: 0, height: 170, weight: 62, size: "M", kept: true, rating: 4, text: "Soft, airy fabric. Slightly sheer in bright sunlight so a light inner layer works best." },
+            { prodId: 0, height: 179, weight: 76, size: "L", kept: true, rating: 5, text: "Relaxed drape in L without pulling across the chest." },
+            { prodId: 1, height: 168, weight: 58, size: "M", kept: true, rating: 5, text: "Great structured weight over a t-shirt." },
+            { prodId: 2, height: 167, weight: 59, size: "M", kept: true, rating: 5, text: "Matches my favourite cotton tee almost identically." },
+            { prodId: 3, height: 162, weight: 54, size: "S", kept: false, rating: 4, text: "Exchanged S for M because the waist felt slightly snug." }
+        ];
+
+        function loadDB() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(DB_KEY));
+                if (raw && raw.profile) return raw;
+            } catch (e) {}
+            return {
+                profile: { height: 168, weight: 58, shape: 'Regular', pref: 'Regular', anchorName: 'Navy Cotton Tee', anchorChest: 98, anchorLength: 68, anchorSleeve: 20 },
+                itemIndex: 0, selectedSize: 'M', feedCategory: 'all', bag: [], bracketingPrevented: 0, reviews: [...SEED_REVIEWS]
+            };
+        }
+        let db = loadDB();
+        let activeReviewFilter = 'all';
+
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            document.getElementById('nav-bag-count').textContent = db.bag.length;
+        }
+        function resetDatabase() { localStorage.removeItem(DB_KEY); db = loadDB(); syncAllUI(); }
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? 'Light' : 'Dark';
+        }
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.querySelectorAll('.page-nav').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-[#0e4d59]', 'font-semibold', 'shadow-xs');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById('nav-' + pageId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600');
+                activeBtn.classList.add('bg-white', 'text-[#0e4d59]', 'font-semibold', 'shadow-xs');
+            }
+            if (pageId === 'bag') renderBag();
+            if (pageId === 'seller') renderSeller();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function getRecommendedSize() {
+            const p = db.profile;
+            let size = 'M';
+            if (p.height < 160 && p.weight < 54) size = 'S';
+            else if (p.height > 180 || p.weight > 78) size = 'XL';
+            else if (p.height > 172 || p.weight > 66) size = 'L';
+            if (p.shape === 'Broad' || p.shape === 'Curvy') { if (size === 'S') size = 'M'; else if (size === 'M') size = 'L'; }
+            if (p.pref === 'Loose') { if (size === 'S') size = 'M'; else if (size === 'M') size = 'L'; else if (size === 'L') size = 'XL'; }
+            else if (p.pref === 'Snug') { if (size === 'XL') size = 'L'; else if (size === 'L') size = 'M'; else if (size === 'M') size = 'S'; }
+            return size;
+        }
+        function computeConfidence(prodId, size) {
+            const p = db.profile, item = catalogItems[prodId];
+            const nearby = db.reviews.filter(r => r.prodId === prodId && Math.abs(r.height - p.height) <= 8);
+            const keptRate = nearby.length ? nearby.filter(r => r.kept).length / nearby.length : 0.84;
+            const heightScore = Math.min(40, Math.round(28 + nearby.length * 3));
+            const brandScore = 22;
+            const stretchScore = 10 + item.stretchLevel * 2;
+            const keptScore = Math.round(keptRate * 20);
+            const penalty = size !== getRecommendedSize() ? 7 : 0;
+            const total = Math.min(97, Math.max(70, heightScore + brandScore + stretchScore + keptScore - penalty));
+            return { total, heightScore, brandScore, stretchScore, keptScore, nearbyCount: nearby.length };
+        }
+        function renderFeed() {
+            const grid = document.getElementById('catalog-grid');
+            const q = (document.getElementById('feed-search').value || '').toLowerCase();
+            const filtered = catalogItems.filter(i => (db.feedCategory === 'all' || i.category === db.feedCategory) && i.title.toLowerCase().includes(q));
+            const rec = getRecommendedSize();
+            grid.innerHTML = filtered.map(item => {
+                const conf = computeConfidence(item.id, rec).total;
+                return `<div onclick="openProduct(${item.id})" class="bg-white rounded-2xl border border-slate-200 hover:border-[#0e4d59] p-4 shadow-xs cursor-pointer transition flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="h-36 rounded-xl bg-slate-50 flex items-center justify-center mb-3"><i data-lucide="shirt" class="w-12 h-12 text-[#0e4d59]"></i></div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold mb-1.5">${conf}% fit match · Size ${rec}</span>
+                        <h3 class="font-bold text-slate-900 text-sm">${item.title}</h3>
+                        <p class="text-xs text-slate-500">${item.material}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between"><span class="font-bold text-slate-900 text-sm">${item.price}</span><span class="text-xs font-semibold text-[#e35d25]">Inspect →</span></div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+        function filterFeed(cat) {
+            db.feedCategory = cat;
+            document.querySelectorAll('.feed-filter-btn').forEach(btn => {
+                btn.className = btn.dataset.cat === cat ? "feed-filter-btn px-3.5 py-1.5 rounded-full bg-[#0e4d59] text-white font-semibold cursor-pointer" : "feed-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 cursor-pointer";
+            });
+            saveDB(); renderFeed();
+        }
+        function openProduct(idx) { db.itemIndex = idx; db.selectedSize = getRecommendedSize(); saveDB(); renderProduct(); navigateTo('product'); }
+        function toggleScoreDrawer() { document.getElementById('score-drawer').classList.toggle('hidden'); }
+        function renderProduct() {
+            const item = catalogItems[db.itemIndex], conf = computeConfidence(item.id, db.selectedSize);
+            document.getElementById('prod-title').textContent = item.title;
+            document.getElementById('prod-material').textContent = item.material;
+            document.getElementById('prod-color-badge').textContent = item.color;
+            document.getElementById('prod-price').textContent = item.price;
+            document.getElementById('prod-note').textContent = item.note;
+            document.getElementById('fab-stretch').textContent = item.stretch;
+            document.getElementById('fab-thick').textContent = item.thick;
+            document.getElementById('fab-soft').textContent = item.soft;
+            document.getElementById('fab-sheer').textContent = item.sheer;
+            document.getElementById('sim-confidence-score').textContent = conf.total + '%';
+            document.getElementById('sim-size-verdict').textContent = `Confident in size ${db.selectedSize}`;
+            document.getElementById('sim-twin-count').textContent = `• ${38 + conf.nearbyCount * 2} Fit Twins kept size ${db.selectedSize}`;
+            document.getElementById('sim-btn-size').textContent = db.selectedSize;
+            document.getElementById('score-breakdown-bars').innerHTML = `
+                <div>Height/Weight Match (+${conf.heightScore}/40)<div class="h-1.5 bg-slate-200 rounded-full mt-1"><div class="h-1.5 bg-[#0e4d59] rounded-full" style="width:${(conf.heightScore/40)*100}%"></div></div></div>
+                <div>Brand Consistency (+${conf.brandScore}/22)<div class="h-1.5 bg-slate-200 rounded-full mt-1"><div class="h-1.5 bg-[#0e4d59] rounded-full" style="width:100%"></div></div></div>
+                <div>Fabric Stretch Tolerance (+${conf.stretchScore}/20)<div class="h-1.5 bg-slate-200 rounded-full mt-1"><div class="h-1.5 bg-[#e35d25] rounded-full" style="width:${(conf.stretchScore/20)*100}%"></div></div></div>
+                <div>Verified Kept-Rate (+${conf.keptScore}/20)<div class="h-1.5 bg-slate-200 rounded-full mt-1"><div class="h-1.5 bg-[#2a9d68] rounded-full" style="width:${(conf.keptScore/20)*100}%"></div></div></div>
+            `;
+            document.querySelectorAll('.size-pill').forEach(btn => {
+                btn.className = btn.dataset.size === db.selectedSize ? "size-pill py-2.5 rounded-xl bg-[#e35d25] text-white font-bold cursor-pointer" : "size-pill py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700 cursor-pointer";
+            });
+            renderReviews(); renderCloset();
+        }
+        function setReviewFilter(rf) {
+            activeReviewFilter = rf;
+            document.querySelectorAll('.rev-filter').forEach(btn => {
+                btn.className = btn.dataset.rf === rf ? "rev-filter px-2.5 py-1 rounded-full bg-[#0e4d59] text-white font-semibold cursor-pointer" : "rev-filter px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 cursor-pointer";
+            });
+            renderReviews();
+        }
+        function renderReviews() {
+            const list = document.getElementById('reviews-list');
+            const items = db.reviews.filter(r => {
+                if (r.prodId !== db.itemIndex) return false;
+                if (activeReviewFilter === 'height') return Math.abs(r.height - db.profile.height) <= 4;
+                if (activeReviewFilter === 'size') return r.size === db.selectedSize;
+                if (activeReviewFilter === 'kept') return r.kept;
+                return true;
+            });
+            document.getElementById('review-count').textContent = items.length;
+            if (!items.length) { list.innerHTML = `<p class="text-slate-500 text-xs py-2">No Fit Twin notes match this filter yet.</p>`; return; }
+            list.innerHTML = items.map(r => `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+                <div class="flex justify-between font-semibold text-slate-700"><span>${r.height} cm · ${r.weight} kg · Bought ${r.size}</span><span class="${r.kept ? 'text-emerald-600' : 'text-amber-600'}">${r.kept ? '✓ Kept It' : '↺ Exchanged'}</span></div>
+                <p class="text-slate-600">"${r.text}"</p>
+            </div>`).join('');
+        }
+        function postReview() {
+            const input = document.getElementById('new-review-text'), text = input.value.trim();
+            if (!text) return;
+            const kept = document.getElementById('new-review-kept').value === 'true';
+            db.reviews.unshift({ prodId: db.itemIndex, height: db.profile.height, weight: db.profile.weight, size: db.selectedSize, kept, rating: kept ? 5 : 4, text });
+            input.value = ''; saveDB(); renderProduct();
+        }
+        function renderCloset() {
+            const item = catalogItems[db.itemIndex], off = SIZE_OFFSETS[db.selectedSize];
+            const dC = (item.baseDims.chest + off.chest) - db.profile.anchorChest;
+            const dL = (item.baseDims.length + off.length) - db.profile.anchorLength;
+            const dS = (item.baseDims.sleeve + off.sleeve) - db.profile.anchorSleeve;
+            const fmt = v => (v > 0 ? `+${v} cm` : `${v} cm`);
+            document.getElementById('closet-item-name').textContent = item.title;
+            document.getElementById('closet-anchor-name').textContent = db.profile.anchorName;
+            document.getElementById('closet-svg-size').textContent = db.selectedSize;
+            document.getElementById('svg-new-garment').setAttribute('transform', `translate(100,90) scale(${off.scale}) translate(-100,-90)`);
+            document.getElementById('delta-chest').textContent = fmt(dC);
+            document.getElementById('delta-length').textContent = fmt(dL);
+            document.getElementById('delta-sleeve').textContent = fmt(dS);
+            document.getElementById('svg-chest-diff').textContent = `Chest ${fmt(dC)}`;
+            let verdict = `Closest match to your ${db.profile.anchorName}.`;
+            if (dC >= 5) verdict = `Roomier relaxed fit (${fmt(dC)} chest) compared to your ${db.profile.anchorName}.`;
+            else if (dC <= -3) verdict = `Snugger cut (${fmt(dC)} chest) than your ${db.profile.anchorName}. Consider sizing up.`;
+            document.getElementById('closet-verdict').textContent = verdict;
+        }
+        function syncBiometrics(h, w) {
+            if (h !== null) db.profile.height = parseInt(h, 10);
+            if (w !== null) db.profile.weight = parseInt(w, 10);
+            db.selectedSize = getRecommendedSize(); saveDB(); syncAllUI();
+        }
+        function setBodyShape(shape) { db.profile.shape = shape; db.selectedSize = getRecommendedSize(); saveDB(); syncAllUI(); }
+        function setFitPref(pref) { db.profile.pref = pref; db.selectedSize = getRecommendedSize(); saveDB(); syncAllUI(); }
+        function updateAnchor() {
+            db.profile.anchorName = document.getElementById('anchor-name').value || 'My Anchor Tee';
+            db.profile.anchorChest = parseInt(document.getElementById('anchor-chest').value, 10) || 98;
+            db.profile.anchorLength = parseInt(document.getElementById('anchor-length').value, 10) || 68;
+            db.profile.anchorSleeve = parseInt(document.getElementById('anchor-sleeve').value, 10) || 20;
+            saveDB(); syncAllUI();
+        }
+        function selectManualSize(size) { db.selectedSize = size; saveDB(); renderProduct(); }
+        function addToBag() {
+            const item = catalogItems[db.itemIndex];
+            db.bag.push({ prodId: item.id, title: item.title, priceNum: item.priceNum, size: db.selectedSize });
+            saveDB();
+            const msg = document.getElementById('sim-checkout-msg');
+            msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 2600);
+        }
+        function removeFromBag(idx) { db.bag.splice(idx, 1); saveDB(); renderBag(); }
+        function keepSingleSize(prodId) {
+            const rec = getRecommendedSize(); let kept = false;
+            db.bag = db.bag.filter(b => {
+                if (b.prodId !== prodId) return true;
+                if (!kept && b.size === rec) { kept = true; return true; }
+                return false;
+            });
+            db.bracketingPrevented += 1; saveDB(); renderBag();
+        }
+        function renderBag() {
+            const alertBox = document.getElementById('bracketing-alert'), itemsBox = document.getElementById('bag-items');
+            const counts = {}; db.bag.forEach(b => { counts[b.prodId] = (counts[b.prodId] || 0) + 1; });
+            const dupId = Object.keys(counts).find(id => counts[id] > 1);
+            if (dupId !== undefined) {
+                alertBox.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <span><strong>Bracketing Alert:</strong> Multiple sizes of <em>${catalogItems[dupId].title}</em> detected. Save shipping waste with our <strong>Free Size-Swap</strong>!</span>
+                    <button onclick="keepSingleSize(${dupId})" class="px-3 py-1.5 rounded-full bg-amber-600 text-white font-semibold cursor-pointer">Keep Best Fit Only</button>
+                </div>`;
+            } else alertBox.innerHTML = '';
+            if (!db.bag.length) { itemsBox.innerHTML = `<p class="text-xs text-slate-500">Your bag is empty. Add an item from the Product page.</p>`; return; }
+            let total = 0;
+            itemsBox.innerHTML = db.bag.map((b, idx) => {
+                total += b.priceNum;
+                return `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <div><strong class="text-slate-900 block">${b.title} — Size ${b.size}</strong><span class="text-emerald-700 font-medium">✓ Free Size-Swap included · Rs. ${b.priceNum}</span></div>
+                    <button onclick="removeFromBag(${idx})" class="text-slate-500 hover:text-red-600 font-semibold cursor-pointer">Remove</button>
+                </div>`;
+            }).join('') + `<div class="pt-3 border-t border-slate-200 flex items-center justify-between"><span class="text-base font-bold text-slate-900">Total: Rs. ${total}</span>
+                <button onclick="alert('Order placed with 14-day Free Size-Swap protection!')" class="px-5 py-2.5 rounded-full bg-[#e35d25] hover:bg-[#cc4e19] text-white text-xs font-semibold cursor-pointer">Place Order</button></div>`;
+        }
+        function renderSeller() {
+            document.getElementById('seller-review-count').textContent = db.reviews.length;
+            document.getElementById('seller-bracketing-count').textContent = db.bracketingPrevented;
+            const rec = getRecommendedSize();
+            document.getElementById('seller-table-body').innerHTML = catalogItems.map(item => `<tr>
+                <td class="p-3 font-semibold text-slate-800">${item.title}</td>
+                <td class="p-3 font-bold text-emerald-700">${computeConfidence(item.id, rec).total}%</td>
+                <td class="p-3 text-slate-600">${item.sheer} · ${item.stretch}</td>
+                <td class="p-3 text-slate-600">${item.tip}</td>
+            </tr>`).join('');
+        }
+        function syncAllUI() {
+            const p = db.profile, rec = getRecommendedSize(), label = `${p.height} cm · ${p.weight} kg · ${p.shape}`;
+            document.getElementById('profile-height').value = p.height;
+            document.getElementById('profile-height-val').textContent = p.height + ' cm';
+            document.getElementById('profile-weight').value = p.weight;
+            document.getElementById('profile-weight-val').textContent = p.weight + ' kg';
+            document.getElementById('anchor-name').value = p.anchorName;
+            document.getElementById('anchor-chest').value = p.anchorChest;
+            document.getElementById('anchor-length').value = p.anchorLength;
+            document.getElementById('anchor-sleeve').value = p.anchorSleeve;
+            document.getElementById('header-profile-summary').textContent = label;
+            document.getElementById('feed-bio-label').textContent = label;
+            document.getElementById('home-rec-pill').textContent = `Size ${rec}`;
+            document.getElementById('home-anchor-summary').innerHTML = `<strong>Anchor:</strong> ${p.anchorName} (${p.anchorChest}/${p.anchorLength}/${p.anchorSleeve} cm)`;
+            document.getElementById('home-twin-summary').innerHTML = `<strong>Fit Twins DB:</strong> ${db.reviews.length} verified reviews active`;
+            document.getElementById('nav-bag-count').textContent = db.bag.length;
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.className = btn.dataset.shape === p.shape ? "shape-btn py-2.5 rounded-xl bg-[#e35d25] text-white font-semibold cursor-pointer" : "shape-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer";
+            });
+            document.querySelectorAll('.fit-pref-btn').forEach(btn => {
+                btn.className = btn.dataset.pref === p.pref ? "fit-pref-btn py-2.5 rounded-xl bg-[#0e4d59] text-white font-semibold cursor-pointer" : "fit-pref-btn py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium cursor-pointer";
+            });
+            renderFeed(); renderProduct();
+        }
+        syncAllUI();
+    </script>
+</body>
+</html>

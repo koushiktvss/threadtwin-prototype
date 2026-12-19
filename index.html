@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThreadTwin — Shop Like You've Tried It On</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        body.dark {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        body.dark .bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark .bg-slate-50 {
+            background-color: #0b1220 !important;
+            border-color: #334155 !important;
+        }
+        body.dark .text-slate-900 { color: #f8fafc !important; }
+        body.dark .text-slate-600 { color: #cbd5e1 !important; }
+        body.dark .text-slate-500 { color: #94a3b8 !important; }
+        body.dark .border-slate-200 { border-color: #334155 !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Minimal Top Bar -->
+    <div class="max-w-4xl w-full mx-auto px-4 pt-5 flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0e4d59] text-xs font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>VVITU · Design Thinking &amp; Innovation</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="feedback.html" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">
+                Feedback
+            </a>
+            <button onclick="toggleTheme()" id="theme-btn" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer hover:bg-slate-50 transition">
+                Dark
+            </button>
+        </div>
+    </div>
+
+    <!-- Centered Welcome Hero -->
+    <main class="flex-grow flex items-center justify-center px-4 py-8">
+        <div class="bg-white rounded-3xl border border-slate-200 p-7 sm:p-12 shadow-sm max-w-2xl w-full text-center space-y-6">
+
+            <!-- Exact ThreadTwin SVG Logo -->
+            <div class="flex flex-col items-center gap-3">
+                <svg class="w-24 h-16" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="20" r="14" stroke="#0e4d59" stroke-width="5"/>
+                    <circle cx="40" cy="20" r="14" stroke="#e35d25" stroke-width="5"/>
+                    <path d="M29 10.5C33.5 14.5 33.5 25.5 29 29.5C34.5 25.5 34.5 14.5 29 10.5Z" fill="#d99b26"/>
+                    <path d="M12 24C22 24 27 16 32 16C37 16 42 24 52 24" stroke="#0e4d59" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h1 class="text-3xl sm:text-5xl font-bold text-[#0e4d59] tracking-tight">
+                        Thread<span class="text-[#e35d25]">Twin</span>
+                    </h1>
+                    <p class="text-sm sm:text-base font-medium text-slate-600 mt-1">
+                        Shop like you've tried it on.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Returning User Pill -->
+            <div id="returning-pill" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mx-auto">
+                <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                <span id="returning-text">Profile loaded</span>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg mx-auto">
+                Eliminate online sizing guesswork with peer evidence from shoppers who share your exact height, weight, and body frame—complete with transparent Fabric Feel scales and Closet Blueprint Overlays.
+            </p>
+
+            <!-- 3 Feature Pillars -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-1">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                    <i data-lucide="users" class="w-4 h-4 text-[#0e4d59]"></i>
+                    <div class="text-xs font-bold text-slate-900">Fit Twin Reviews</div>
+                    <div class="text-[11px] text-slate-500">Evidence from similar bodies</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                    <i data-lucide="layers" class="w-4 h-4 text-[#e35d25]"></i>
+                    <div class="text-xs font-bold text-slate-900">Fabric Feel Scales</div>
+                    <div class="text-[11px] text-slate-500">Stretch, weight &amp; sheerness</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                    <i data-lucide="ruler" class="w-4 h-4 text-[#2a9d68]"></i>
+                    <div class="text-xs font-bold text-slate-900">Closet Overlay</div>
+                    <div class="text-[11px] text-slate-500">Compare with clothes you own</div>
+                </div>
+            </div>
+
+            <!-- Main CTA Button -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="app.html"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#e35d25] hover:bg-[#cc4e19] text-white text-sm sm:text-base font-semibold shadow-md transition">
+                    Let's build confidence in your shopping!
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="py-4 px-4 text-center text-[11px] text-slate-500">
+        Batch-5 · Sd.Makhil Meeraj, T.Sri Ram, T.Karthik, T.V.S.S.Koushik · CSE - Artificial Intelligence (CSM)
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? 'Light' : 'Dark';
+        }
+
+        try {
+            const saved = JSON.parse(localStorage.getItem('threadtwin_tailwind_db'));
+            if (saved && saved.profile) {
+                const p = saved.profile;
+                document.getElementById('returning-text').textContent =
+                    `Saved Profile: ${p.height} cm · ${p.weight} kg · ${p.shape}`;
+                document.getElementById('returning-pill').classList.remove('hidden');
+            }
+        } catch (e) {}
+    </script>
+</body>
+</html>

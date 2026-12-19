@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThreadTwin — Feedback &amp; Suggestions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; transition: background-color 0.2s, color 0.2s; }
+        body.dark { background-color: #0f172a; color: #f1f5f9; }
+        body.dark header, body.dark footer, body.dark .bg-white { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+        body.dark .bg-slate-50, body.dark .bg-slate-100 { background-color: #0b1220 !important; border-color: #334155 !important; }
+        body.dark .text-slate-900, body.dark .text-slate-800 { color: #f8fafc !important; }
+        body.dark .text-slate-700, body.dark .text-slate-600 { color: #cbd5e1 !important; }
+        body.dark .text-slate-500 { color: #94a3b8 !important; }
+        body.dark .border-slate-200, body.dark .border-slate-300 { border-color: #334155 !important; }
+        body.dark input, body.dark textarea, body.dark select { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+        .star-btn { transition: transform 0.12s ease, color 0.12s ease; }
+        .star-btn:hover { transform: scale(1.15); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2.5">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="20" r="14" stroke="#0e4d59" stroke-width="5"/>
+                    <circle cx="40" cy="20" r="14" stroke="#e35d25" stroke-width="5"/>
+                    <path d="M29 10.5C33.5 14.5 33.5 25.5 29 29.5C34.5 25.5 34.5 14.5 29 10.5Z" fill="#d99b26"/>
+                    <path d="M12 24C22 24 27 16 32 16C37 16 42 24 52 24" stroke="#0e4d59" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <span class="text-base font-bold text-[#0e4d59] block leading-none">Thread<span class="text-[#e35d25]">Twin</span></span>
+                    <span class="text-[11px] text-slate-500">Feedback &amp; Review</span>
+                </div>
+            </a>
+            <div class="flex items-center gap-2">
+                <a href="app.html" class="px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition">Open App</a>
+                <button onclick="toggleTheme()" id="theme-btn" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer hover:bg-slate-50 transition">Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center px-4 py-8">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs max-w-xl w-full space-y-6">
+            <div class="text-center space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#0e4d59] text-xs font-semibold">
+                    <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i> Help Us Improve ThreadTwin
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Share your <span class="text-[#e35d25]">feedback</span></h1>
+                <p class="text-xs sm:text-sm text-slate-500">Your review goes straight to our team's Gmail inbox so we can make the prototype even better.</p>
+            </div>
+
+            <form id="feedback-form" class="space-y-5">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                    <label class="text-xs font-semibold text-slate-700 block">Overall Experience</label>
+                    <div class="flex items-center justify-center gap-2" id="star-row">
+                        <button type="button" onclick="setRating(1)" class="star-btn text-3xl text-slate-300 cursor-pointer" data-star="1">★</button>
+                        <button type="button" onclick="setRating(2)" class="star-btn text-3xl text-slate-300 cursor-pointer" data-star="2">★</button>
+                        <button type="button" onclick="setRating(3)" class="star-btn text-3xl text-slate-300 cursor-pointer" data-star="3">★</button>
+                        <button type="button" onclick="setRating(4)" class="star-btn text-3xl text-slate-300 cursor-pointer" data-star="4">★</button>
+                        <button type="button" onclick="setRating(5)" class="star-btn text-3xl text-slate-300 cursor-pointer" data-star="5">★</button>
+                    </div>
+                    <p id="rating-label" class="text-[11px] font-medium text-slate-500">Tap a star to rate</p>
+                    <input type="hidden" id="rating-value" name="rating" value="5">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-700 block mb-1">Your Name (Optional)</label>
+                        <input type="text" id="user-name" name="name" placeholder="e.g., Meera" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-[#0e4d59]">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-700 block mb-1">Your Email (Optional)</label>
+                        <input type="email" id="user-email" name="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-[#0e4d59]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-700 block mb-2">What is this feedback about?</label>
+                    <div class="flex flex-wrap gap-2 text-xs" id="category-chips">
+                        <button type="button" onclick="setCategory('Fit Accuracy', this)" class="cat-chip px-3.5 py-1.5 rounded-full bg-[#0e4d59] text-white font-semibold cursor-pointer">Fit Accuracy</button>
+                        <button type="button" onclick="setCategory('UI / Design', this)" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 cursor-pointer">UI / Design</button>
+                        <button type="button" onclick="setCategory('Closet Overlay', this)" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 cursor-pointer">Closet Overlay</button>
+                        <button type="button" onclick="setCategory('Bug Report', this)" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 cursor-pointer">Bug Report</button>
+                        <button type="button" onclick="setCategory('Feature Idea', this)" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 cursor-pointer">Feature Idea</button>
+                    </div>
+                    <input type="hidden" id="category-value" name="category" value="Fit Accuracy">
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-700 block mb-1">Your Review &amp; How We Can Improve *</label>
+                    <textarea id="feedback-message" name="message" rows="4" required placeholder="Tell us what you liked and what we should improve next..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-[#0e4d59]"></textarea>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-full bg-[#e35d25] hover:bg-[#cc4e19] text-white font-semibold text-sm shadow-sm cursor-pointer transition flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i> Send Feedback to Team Gmail
+                </button>
+                <div id="status-box" class="hidden p-3.5 rounded-2xl text-xs font-medium text-center"></div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-[11px] text-slate-500">
+        Batch-5 · Sd.Makhil Meeraj, T.Sri Ram, T.Karthik, T.V.S.S.Koushik · VVITU CSE - Artificial Intelligence (CSM)
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        const OWNER_GMAIL = "tvsskoushik583@gmail.com";
+        const RATING_LABELS = { 1: "1/5 — Needs major work", 2: "2/5 — Could be better", 3: "3/5 — Good, room to improve", 4: "4/5 — Very good!", 5: "5/5 — Loved it!" };
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? 'Light' : 'Dark';
+        }
+        function setRating(val) {
+            document.getElementById('rating-value').value = val;
+            document.getElementById('rating-label').textContent = RATING_LABELS[val];
+            document.querySelectorAll('.star-btn').forEach(btn => {
+                const s = parseInt(btn.dataset.star, 10);
+                btn.classList.toggle('text-amber-400', s <= val);
+                btn.classList.toggle('text-slate-300', s > val);
+            });
+        }
+        function setCategory(cat, el) {
+            document.getElementById('category-value').value = cat;
+            document.querySelectorAll('.cat-chip').forEach(c => c.className = "cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 cursor-pointer");
+            el.className = "cat-chip px-3.5 py-1.5 rounded-full bg-[#0e4d59] text-white font-semibold cursor-pointer";
+        }
+        setRating(5);
+
+        document.getElementById('feedback-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const statusBox = document.getElementById('status-box'), submitBtn = document.getElementById('submit-btn');
+            const name = document.getElementById('user-name').value.trim() || "Anonymous";
+            const email = document.getElementById('user-email').value.trim() || "Not provided";
+            const rating = document.getElementById('rating-value').value;
+            const category = document.getElementById('category-value').value;
+            const message = document.getElementById('feedback-message').value.trim();
+            if (!message) return;
+
+            submitBtn.disabled = true; submitBtn.textContent = "Sending..."; statusBox.className = "hidden";
+            try {
+                const res = await fetch(`https://formsubmit.co/ajax/${OWNER_GMAIL}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ _subject: `ThreadTwin Feedback (${rating}/5★) — ${category}`, Name: name, Email: email, Rating: `${rating} / 5 stars`, Category: category, Feedback: message })
+                });
+                if (res.ok) {
+                    statusBox.className = "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium text-center";
+                    statusBox.textContent = "✓ Thank you! Your feedback has been sent to our Gmail inbox.";
+                    document.getElementById('feedback-form').reset(); setRating(5);
+                } else throw new Error("FormSubmit error");
+            } catch (err) {
+                const mailSubject = encodeURIComponent(`ThreadTwin Feedback (${rating}/5) — ${category}`);
+                const mailBody = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nRating: ${rating}/5\nCategory: ${category}\n\nFeedback:\n${message}`);
+                statusBox.className = "p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium text-center";
+                statusBox.innerHTML = `Direct send unavailable right now. <a href="mailto:${OWNER_GMAIL}?subject=${mailSubject}&body=${mailBody}" class="underline font-bold">Tap here to send via your Email app</a>.`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Send Feedback to Team Gmail`;
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
